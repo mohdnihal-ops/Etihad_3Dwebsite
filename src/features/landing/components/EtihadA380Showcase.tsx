@@ -1,6 +1,7 @@
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  A380_SHOWCASE_POSTER_SRC,
   A380_SHOWCASE_VIDEO_SRC,
   A380_VIDEO_SEGMENTS,
 } from '@/features/landing/data/a380ShowcaseData'
@@ -11,46 +12,57 @@ export function EtihadA380Showcase() {
   const videoRef = useRef<HTMLVideoElement>(null)
 
   const [activeIndex, setActiveIndex] = useState(0)
-  const [isPlaying, setIsPlaying] = useState(true)
+  const [isPlaying, setIsPlaying] = useState(false)
   const [userPaused, setUserPaused] = useState(false)
-  const [isSeeking, setIsSeeking] = useState(false)
   const [hasError, setHasError] = useState(false)
 
-  const pendingSeekRef = useRef<number | null>(A380_VIDEO_SEGMENTS[0].startSec)
+  const pendingSeekRef = useRef<number | null>(null)
   const isTransitioningRef = useRef(false)
+  const isInViewRef = useRef(false)
 
-  const jumpToSegment = useCallback((index: number, forcePlay = true) => {
-    const target = A380_VIDEO_SEGMENTS[index]
-    if (!target) return
-
-    setActiveIndex(index)
-    setHasError(false)
-    if (forcePlay) {
-      setUserPaused(false)
-    }
-
-    const vid = videoRef.current
-    if (!vid) {
-      pendingSeekRef.current = target.startSec
-      return
-    }
-
+  const tryPlay = useCallback((vid: HTMLVideoElement) => {
     vid.muted = true
-    isTransitioningRef.current = true
-    setIsSeeking(true)
-
-    if (vid.readyState >= 1) {
-      pendingSeekRef.current = null
-      vid.currentTime = target.startSec
-      if (forcePlay) {
-        void vid.play().catch(() => {
-          setIsPlaying(false)
-        })
-      }
-    } else {
-      pendingSeekRef.current = target.startSec
-    }
+    void vid.play().catch(() => {
+      setIsPlaying(false)
+    })
   }, [])
+
+  const jumpToSegment = useCallback(
+    (index: number, forcePlay = true) => {
+      const target = A380_VIDEO_SEGMENTS[index]
+      if (!target) return
+
+      setActiveIndex(index)
+      setHasError(false)
+      if (forcePlay) {
+        setUserPaused(false)
+      }
+
+      const vid = videoRef.current
+      if (!vid) {
+        pendingSeekRef.current = target.startSec
+        return
+      }
+
+      vid.muted = true
+
+      if (vid.readyState >= 1) {
+        pendingSeekRef.current = null
+        if (Math.abs(vid.currentTime - target.startSec) > 0.1) {
+          isTransitioningRef.current = true
+          vid.currentTime = target.startSec
+        } else {
+          isTransitioningRef.current = false
+        }
+        if (forcePlay) {
+          tryPlay(vid)
+        }
+      } else {
+        pendingSeekRef.current = target.startSec
+      }
+    },
+    [tryPlay],
+  )
 
   // GSAP ScrollTrigger subtle reveal on viewport entry
   useEffect(() => {
@@ -90,12 +102,10 @@ export function EtihadA380Showcase() {
       (entries) => {
         const entry = entries[0]
         if (!entry) return
+        isInViewRef.current = entry.isIntersecting
         if (entry.isIntersecting) {
-          vid.muted = true
           if (!userPaused && vid.paused && vid.readyState >= 2) {
-            void vid.play().catch(() => {
-              setIsPlaying(false)
-            })
+            tryPlay(vid)
           }
         } else if (!vid.paused) {
           vid.pause()
@@ -106,7 +116,7 @@ export function EtihadA380Showcase() {
 
     observer.observe(el)
     return () => observer.disconnect()
-  }, [userPaused])
+  }, [userPaused, tryPlay])
 
   const handleLoadedMetadata = () => {
     const vid = videoRef.current
@@ -116,20 +126,24 @@ export function EtihadA380Showcase() {
       pendingSeekRef.current ?? A380_VIDEO_SEGMENTS[activeIndex].startSec
     pendingSeekRef.current = null
     if (Math.abs(vid.currentTime - targetStart) > 0.15) {
+      isTransitioningRef.current = true
       vid.currentTime = targetStart
     }
-    if (!userPaused) {
-      void vid.play().catch(() => {
-        setIsPlaying(false)
-      })
+    if (!userPaused && isInViewRef.current) {
+      tryPlay(vid)
+    }
+  }
+
+  const handleCanPlay = () => {
+    const vid = videoRef.current
+    if (!vid) return
+    if (!userPaused && isInViewRef.current && vid.paused) {
+      tryPlay(vid)
     }
   }
 
   const handleSeeked = () => {
     isTransitioningRef.current = false
-    window.setTimeout(() => {
-      setIsSeeking(false)
-    }, 90)
   }
 
   const handleTimeUpdate = () => {
@@ -143,9 +157,7 @@ export function EtihadA380Showcase() {
       isTransitioningRef.current = true
       vid.currentTime = seg.startSec
       if (!userPaused && vid.paused) {
-        void vid.play().catch(() => {
-          setIsPlaying(false)
-        })
+        tryPlay(vid)
       }
     }
   }
@@ -156,9 +168,7 @@ export function EtihadA380Showcase() {
     vid.muted = true
     if (vid.paused) {
       setUserPaused(false)
-      void vid.play().catch(() => {
-        setIsPlaying(false)
-      })
+      tryPlay(vid)
     } else {
       setUserPaused(true)
       vid.pause()
@@ -188,27 +198,32 @@ export function EtihadA380Showcase() {
       {/* Borderless Rounded Cinema Video Stage (cropped 2.14:1 eliminates all black letterbox bars) */}
       <div
         data-a380-reveal
-        className="relative mt-6 aspect-[2.14/1] w-full overflow-hidden rounded-[24px] sm:rounded-[28px]"
+        className="relative mt-6 aspect-[2.14/1] w-full overflow-hidden rounded-[24px] sm:rounded-[28px] bg-[#0E1621]"
       >
         <video
           ref={videoRef}
           src={A380_SHOWCASE_VIDEO_SRC}
+          poster={A380_SHOWCASE_POSTER_SRC}
           autoPlay
           muted
           playsInline
-          preload="metadata"
+          preload="auto"
           onLoadedMetadata={handleLoadedMetadata}
+          onCanPlay={handleCanPlay}
           onSeeked={handleSeeked}
           onTimeUpdate={handleTimeUpdate}
+          onPlaying={() => {
+            isTransitioningRef.current = false
+            setIsPlaying(true)
+          }}
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
           onError={() => {
+            isTransitioningRef.current = false
+            setIsPlaying(false)
             setHasError(true)
-            setIsSeeking(false)
           }}
-          className={`h-full w-full object-cover transition-opacity duration-200 ${
-            isSeeking ? 'opacity-50' : 'opacity-100'
-          }`}
+          className="h-full w-full object-cover"
         />
 
         {/* Graceful Playback Error Recovery */}

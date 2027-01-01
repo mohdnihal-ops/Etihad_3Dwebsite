@@ -8,6 +8,7 @@ export interface A380VideoSegment {
 }
 
 export const A380_SHOWCASE_VIDEO_SRC = '/videos/etihad-a380.mp4'
+export const A380_SHOWCASE_POSTER_SRC = '/images/etihad-a380-poster.jpg'
 
 export const A380_VIDEO_SEGMENTS: A380VideoSegment[] = [
   {
@@ -16,7 +17,7 @@ export const A380_VIDEO_SEGMENTS: A380VideoSegment[] = [
     title: 'Double-deck icon in the sky',
     caption:
       'Sweeping aerial poise clad in the geometric Facets of Abu Dhabi livery.',
-    startSec: 0.2,
+    startSec: 0,
     endSec: 6.2,
   },
   {
