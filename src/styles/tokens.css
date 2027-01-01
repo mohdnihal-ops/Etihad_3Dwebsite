@@ -1,0 +1,44 @@
+:root {
+  /* Cloudy Frosted Grey-Blue Atmosphere Palette */
+  --color-bg-base: #adb5c2;
+  --color-bg-mid: #c5ccd6;
+  --color-bg-light: #e6eaf0;
+  --color-bg-highlight: #f2f3f5;
+
+  /* Dark Charcoal Typography */
+  --color-ink-primary: #181a1f;
+  --color-ink-secondary: #434955;
+  --color-ink-muted: #6c7380;
+
+  /* Etihad Signature Slate-Petrol Accents */
+  --color-accent-indigo: #2a3945;
+  --color-accent-indigo-deep: #1f2b35;
+  --color-accent-indigo-soft: rgba(42, 57, 69, 0.14);
+
+  /* Translucent Milky-White Frosted Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.45);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.52);
+  --glass-bg-dark: rgba(24, 26, 31, 0.86);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.65);
+  --glass-border-dark: 1px solid rgba(255, 255, 255, 0.18);
+  --glass-blur: 25px;
+  --glass-blur-strong: 28px;
+
+  /* Soft Ambient Shadows & Natural Light Diffusion */
+  --shadow-glass-ambient:
+    0 24px 60px -18px rgba(31, 41, 55, 0.14),
+    0 6px 20px -6px rgba(31, 41, 55, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --shadow-dark-card:
+    0 26px 56px -16px rgba(17, 20, 26, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  /* Radii */
+  --radius-panel: 24px;
+  --radius-card: 26px;
+  --radius-pill: 9999px;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'Inter', system-ui, sans-serif;
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "react",
+    "typescript",
+    "oxc"
+  ],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ]
+  },
+  "ignorePatterns": [
+    "public/draco",
+    "demo",
+    "website_backup",
+    "website_backup_guest_videos",
+    "website_backup_before_premium_242",
+    "website_backup_premium_champagne",
+    "website_backup_before_economy_343",
+    "website_backup_economy_343",
+    "website_backup_before_etihad_content",
+    "website_backup_before_booking_flow"
+  ]
+}
